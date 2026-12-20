@@ -1,7 +1,7 @@
 {
   "name": "vice-cz",
   "productName": "VIce-CZ",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Čeština pre GTA VI s automatickými aktualizáciami a správa uložených hier medzi portami (VODKA, VIctory Bogdy, LarpCity…).",
   "author": "krajc8",
   "license": "MIT",

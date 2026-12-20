@@ -3,9 +3,17 @@
 Jednoduchý program pre GTA VI: **čeština** s automatickými aktualizáciami a **uložené hry** medzi portami.
 
 - **Čeština:** ručne opravovaný preklad, inštalácia jedným klikom do každého nájdeného portu (VODKA, LarpCity, VIctory Bogdy, VIctory a ďalšie porty s priečinkom `mods`). Nová verzia sa nainštaluje sama: pri štarte, každých 30 minút a po zatvorení hry (keď hra beží, súbory sa nemenia). So „spúšťať s Windows“ beží program skrytý v oblasti oznámení a pri novej češtine ukáže oznámenie.
-- **Uložené hry:** prehľad priečinkov uložení všetkých portov (porty so spoločným priečinkom sú v jednom riadku), prenos z jedného portu do druhého, zálohy, obnova zálohy do ľubovoľného portu. Pred každou zmenou sa súčasné uloženia zálohujú.
+- **Uložené hry:** prehľad priečinkov uložení všetkých portov (porty so spoločným priečinkom sú na jednej karte), prenos z jedného portu do druhého, zálohy, obnova zálohy do ľubovoľného portu. Pred každou zmenou sa súčasné uloženia zálohujú.
 - **Uložené hry z GitHubu:** hotové uloženia (napr. po kapitolách) zo zoznamu [Americas Launchera](https://github.com/isaac-btw/AmericasLauncher/tree/main/saves). ZIP sa pred rozbalením skontroluje.
 - **Program sa aktualizuje sám** z [GitHub Releases](https://github.com/krajc8/VIce-CZ/releases) (repozitár `krajc8/VIce-CZ`).
+
+## Poďakovanie
+
+- **[Adriandix](https://github.com/Adriandix)**, prvý vydavateľ češtiny: od neho pochádza základný súbor prekladu. Celá táto lokalizácia stavia na jeho práci a ďalej ju opravujeme a dopĺňame.
+- Autorom portov **VODKA**, **VIctory**, **VIctory Bogdy**, **Larp** a **LarpCity** za ich prácu.
+- Komunite **[PortWatch](https://portwatch-vi.xyz)** za hodnotenia portov a projektu **[Americas Launcher](https://github.com/isaac-btw/AmericasLauncher)** za hotové uložené hry.
+
+Neoficiálny fanúšikovský projekt, nie je spojený s Rockstar Games.
 
 ## Kde sú uložené hry
 

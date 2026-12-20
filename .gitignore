@@ -6,3 +6,4 @@ hook/
 *.log
 .github-token
 release-build/
+.shots/

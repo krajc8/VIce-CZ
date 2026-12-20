@@ -222,6 +222,10 @@ async function takeShots(): Promise<void> {
     await wait(tab === 'saves' ? 2500 : 800);
     const img = await w.webContents.capturePage();
     await writeFile(path.join(SHOTS, `${tab}.png`), img.toPNG());
+    // aj spodok stránky (poďakovanie, zálohy)
+    await w.webContents.executeJavaScript(`document.querySelector('main').scrollTop = 1e6`);
+    await wait(300);
+    await writeFile(path.join(SHOTS, `${tab}-bottom.png`), (await w.webContents.capturePage()).toPNG());
   }
   app.exit(0);
 }

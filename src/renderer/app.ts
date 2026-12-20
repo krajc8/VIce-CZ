@@ -191,21 +191,49 @@ function czechActions(p: PortInfo, st: CzechState): HTMLElement[] {
   return out;
 }
 
-function renderCzech(root: HTMLElement): void {
-  const info = h('div', { class: 'card' }, h('h2', {}, tr('czechTitle')), h('p', { class: 'muted' }, tr('czechIntro')));
+/** Prepínač (checkbox) v štýle hry. */
+function toggle(checked: boolean, label: string, onChange: (v: boolean) => void): HTMLLabelElement {
+  const input = h('input', { type: 'checkbox' });
+  input.checked = checked;
+  input.addEventListener('change', () => onChange(input.checked));
+  return h('label', { class: 'switch' }, input, h('span', { class: 'knob' }), h('span', {}, label));
+}
+
+function pageHead(kicker: string, title: string, intro: string): HTMLElement {
+  return h('header', { class: 'page-head' }, h('div', { class: 'kicker' }, kicker), h('h1', {}, title), h('p', {}, intro));
+}
+
+function stat(value: string, label: string): HTMLElement {
+  return h('div', { class: 'stat' }, h('b', {}, value), h('span', {}, label));
+}
+
+function renderCzechHero(root: HTMLElement): void {
+  const pct = czech && czech.totalTexts > 0 ? (czech.checkedKeys / czech.totalTexts) * 100 : 0;
+  const pctText = pct.toLocaleString(L, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const ring = h('div', { class: 'ring' }, h('div', { class: 'ring-in' }, h('b', {}, pctText), h('small', {}, `% ${tr('heroDone')}`)));
+  ring.style.setProperty('--p', String(Math.max(0, Math.min(100, pct))));
+
+  const body = h('div', { class: 'hero-body' });
   if (czech?.available) {
-    const pct = czech.totalTexts > 0 ? ((czech.checkedKeys / czech.totalTexts) * 100).toFixed(1) : '0';
-    info.append(
-      h('p', {}, h('b', {}, tr('czechVersion', { v: czech.version, d: fmtDate(czech.date) }))),
-      h('p', {}, tr('czechStats', { c: czech.checkedKeys.toLocaleString(L), t: czech.totalTexts.toLocaleString(L), p: pct, f: czech.fixedTexts.toLocaleString(L) })),
-      bar(Number(pct)),
+    body.append(
+      h('div', { class: 'kicker' }, tr('czechVersion', { v: czech.version, d: fmtDate(czech.date) })),
+      h('h2', {}, tr('czechTitle')),
+      h('p', { class: 'muted' }, tr('czechIntro')),
+      h(
+        'div',
+        { class: 'stats' },
+        stat(czech.checkedKeys.toLocaleString(L), tr('statChecked', { t: czech.totalTexts.toLocaleString(L) })),
+        stat(czech.fixedTexts.toLocaleString(L), tr('statFixed')),
+        stat(fmtDate(czech.date), tr('statDate')),
+      ),
     );
   } else {
-    info.append(h('p', { class: 'muted' }, tr('czechNotAvailable'), czech?.error ? ` (${czech.error})` : ''));
+    body.append(
+      h('div', { class: 'kicker' }, tr('heroKicker')),
+      h('h2', {}, tr('czechTitle')),
+      h('p', { class: 'muted' }, tr('czechNotAvailable'), czech?.error ? ` (${czech.error})` : ''),
+    );
   }
-  const auto = h('input', { type: 'checkbox' });
-  auto.checked = settings?.czechAutoUpdate ?? true;
-  auto.addEventListener('change', () => void saveSet({ czechAutoUpdate: auto.checked }));
   const check = button(
     tr('czechCheck'),
     async () => {
@@ -214,47 +242,92 @@ function renderCzech(root: HTMLElement): void {
     },
     'btn ghost small',
   );
-  info.append(h('div', { class: 'row mt' }, check, h('label', { class: 'chk m0' }, auto, tr('czechAuto'))));
-  if (progressText) info.append(h('p', { class: 'progress' }, progressText, progressPct >= 0 ? ` ${progressPct} %` : ''));
-  root.append(info);
+  body.append(h('div', { class: 'row mt' }, check, toggle(settings?.czechAutoUpdate ?? true, tr('czechAuto'), (v) => void saveSet({ czechAutoUpdate: v }))));
+  if (progressText) body.append(h('p', { class: 'progress' }, progressText, progressPct >= 0 ? ` ${progressPct} %` : ''), bar(progressPct >= 0 ? progressPct : 0));
+  root.append(h('div', { class: 'card hero' }, ring, body));
+}
 
+function renderSteps(root: HTMLElement): void {
+  const step = (n: string, title: Key, desc: Key): HTMLElement =>
+    h('div', { class: 'step' }, h('span', { class: 'step-no' }, n), h('div', {}, h('b', {}, tr(title)), h('span', {}, tr(desc))));
+  root.append(h('div', { class: 'steps', 'aria-label': tr('stepsTitle') }, step('1', 'step1', 'step1d'), step('2', 'step2', 'step2d'), step('3', 'step3', 'step3d')));
+}
+
+function renderPorts(root: HTMLElement): void {
+  const current = states.filter((s) => s.state === 'current').length;
+  root.append(h('div', { class: 'section-head' }, h('h3', {}, tr('portsTitle')), h('span', { class: 'muted small' }, tr('portsCount', { n: ports.length, c: current }))));
   if (ports.length === 0) {
     root.append(h('div', { class: 'card muted' }, tr('noPorts')));
     return;
   }
-  const list = h('div', { class: 'list' });
+  const grid = h('div', { class: 'ports' });
   for (const p of ports) {
     const st = states.find((s) => s.port === p.dir)?.state ?? 'none';
-    list.append(
+    grid.append(
       h(
         'div',
-        { class: 'item' },
-        h('div', { class: 'grow' }, h('div', { class: 'name' }, p.name), h('div', { class: 'path', title: p.dir }, p.dir)),
-        h('span', { class: `badge ${STATE_CLASS[st]}` }, tr(`state_${st}`)),
-        ...czechActions(p, st),
+        { class: `port st-${st}` },
+        h('div', { class: 'port-top' }, h('div', { class: 'name' }, p.name), h('span', { class: `badge ${STATE_CLASS[st]}` }, tr(`state_${st}`))),
+        h('div', { class: 'path', title: p.dir }, p.dir),
+        h('div', { class: 'row port-actions' }, ...czechActions(p, st)),
       ),
     );
   }
-  root.append(list);
+  root.append(grid);
+}
+
+/** Poďakovanie prvému vydavateľovi češtiny (rovnaký text ako v pôvodnom launcheri). */
+function renderCredits(root: HTMLElement): void {
+  const url = 'https://github.com/Adriandix';
+  const [before = '', after = ''] = t(L, 'creditsMain').split('{name}');
+  root.append(
+    h(
+      'div',
+      { class: 'card credits' },
+      h('div', { class: 'credits-badge', 'aria-hidden': 'true' }, '♥'),
+      h(
+        'div',
+        { class: 'grow' },
+        h('h3', {}, tr('creditsTitle')),
+        h('div', { class: 'credits-name' }, 'Adriandix', h('span', { class: 'tag' }, tr('creditsFirst'))),
+        h('p', {}, before, h('b', {}, 'Adriandix'), after),
+        h('p', { class: 'muted small' }, tr('creditsOthers')),
+        h('div', { class: 'row mt' }, button(tr('creditsGithub'), () => api.openUrl(url), 'btn ghost small')),
+      ),
+    ),
+  );
+}
+
+function renderCzech(root: HTMLElement): void {
+  renderCzechHero(root);
+  renderSteps(root);
+  renderPorts(root);
+  renderCredits(root);
 }
 
 // ---------- uložené hry ----------
 
 function renderFolders(root: HTMLElement): void {
-  const list = h('div', { class: 'list' });
+  const list = h('div', { class: 'ports' });
   for (const f of folders) {
     const info = f.files > 0 ? tr('savesFiles', { n: f.files, s: fmtSize(f.size), d: fmtDate(f.modified) }) : tr('savesEmpty');
     list.append(
       h(
         'div',
-        { class: 'item' },
-        h('div', { class: 'grow' }, h('div', { class: 'name' }, portLabel(f)), h('div', { class: 'path', title: f.dir }, f.dir), h('div', { class: 'small muted' }, info)),
-        f.files > 0 ? button(tr('backupNow'), () => act(() => api.backupSaves(f.dir)), 'btn ghost small') : null,
-        f.exists ? button(tr('openFolder'), () => api.openFolder(f.dir), 'btn ghost small') : null,
+        { class: `port ${f.files > 0 ? 'st-current' : 'st-none'}` },
+        h('div', { class: 'port-top' }, h('div', { class: 'name' }, portLabel(f))),
+        h('div', { class: 'path', title: f.dir }, f.dir),
+        h('div', { class: 'small muted' }, info),
+        h(
+          'div',
+          { class: 'row port-actions' },
+          f.files > 0 ? button(tr('backupNow'), () => act(() => api.backupSaves(f.dir)), 'btn ghost small') : null,
+          f.exists ? button(tr('openFolder'), () => api.openFolder(f.dir), 'btn ghost small') : null,
+        ),
       ),
     );
   }
-  root.append(list);
+  root.append(h('div', { class: 'section-head' }, h('h3', {}, tr('savesFolders'))), list);
 }
 
 function renderTransfer(root: HTMLElement): void {
@@ -280,9 +353,17 @@ function renderTransfer(root: HTMLElement): void {
   root.append(
     h(
       'div',
-      { class: 'card' },
+      { class: 'card transfer' },
       h('h3', {}, tr('transferTitle')),
-      h('div', { class: 'row' }, h('span', {}, tr('transferFrom')), from, h('span', {}, tr('transferTo')), to, go),
+      h('p', { class: 'muted small' }, tr('transferHint')),
+      h(
+        'div',
+        { class: 'transfer-row' },
+        h('label', { class: 'field' }, h('span', {}, tr('transferFrom')), from),
+        h('span', { class: 'arrow', 'aria-hidden': 'true' }, '➜'),
+        h('label', { class: 'field' }, h('span', {}, tr('transferTo')), to),
+        go,
+      ),
     ),
   );
 }
@@ -360,7 +441,7 @@ function renderPacks(root: HTMLElement): void {
 }
 
 function renderSaves(root: HTMLElement): void {
-  root.append(h('div', { class: 'card' }, h('h2', {}, tr('savesTitle')), h('p', { class: 'muted' }, tr('savesIntro'))));
+  root.append(pageHead('02', tr('savesTitle'), tr('savesIntro')));
   if (folders.length === 0) root.append(h('div', { class: 'card muted' }, tr('noPorts')));
   renderTransfer(root);
   renderFolders(root);
@@ -392,15 +473,13 @@ function renderSettings(root: HTMLElement): void {
       await reload();
     }
   });
-  const auto = h('input', { type: 'checkbox' });
-  auto.checked = s.startWithWindows;
-  auto.addEventListener('change', () => void saveSet({ startWithWindows: auto.checked }));
   const found = ports.map((p) =>
     h('div', { class: 'small' }, h('b', {}, p.name), ` – ${p.dir}`, h('div', { class: 'muted' }, `saves: ${p.savesDir} · mods: ${p.modsDir}`)),
   );
   root.append(
+    pageHead('03', tr('settingsTitle'), tr('settingsIntro')),
     h('div', { class: 'card' }, h('h3', {}, tr('setRoots')), h('p', { class: 'muted' }, tr('setRootsHelp')), roots, h('div', { class: 'row mt' }, add)),
-    h('div', { class: 'card' }, h('label', { class: 'chk m0' }, auto, tr('setAutostart'))),
+    h('div', { class: 'card' }, toggle(s.startWithWindows, tr('setAutostart'), (v) => void saveSet({ startWithWindows: v }))),
     h('div', { class: 'card' }, h('h3', {}, tr('setPorts')), h('div', { class: 'list' }, ...found), h('p', { class: 'small muted' }, tr('setData', { d: dataDir }))),
   );
 }
@@ -430,6 +509,10 @@ function render(): void {
   byId('tabCzech').textContent = tr('tabCzech');
   byId('tabSaves').textContent = tr('tabSaves');
   byId('tabSettings').textContent = tr('tabSettings');
+  byId('tabCzechSub').textContent = tr('tabCzechSub');
+  byId('tabSavesSub').textContent = tr('tabSavesSub');
+  byId('tabSettingsSub').textContent = tr('tabSettingsSub');
+  byId('langLabel').textContent = tr('langLabel');
   document.documentElement.lang = L;
   byId<HTMLSelectElement>('langSelect').value = L;
   for (const b of document.querySelectorAll<HTMLButtonElement>('.tab')) b.classList.toggle('active', b.dataset['tab'] === tab);
@@ -443,7 +526,10 @@ function render(): void {
     else renderSettings(v);
   }
   renderBanner();
-  byId('footer').replaceChildren(h('span', {}, `VIce-CZ ${update ? tr('version', { v: update.current }) : ''}`));
+  byId('footer').replaceChildren(
+    h('div', { class: 'ver' }, `VIce-CZ ${update ? tr('version', { v: update.current }) : ''}`),
+    h('div', { class: 'note' }, tr('footerNote')),
+  );
 }
 
 async function init(): Promise<void> {
@@ -455,6 +541,7 @@ async function init(): Promise<void> {
     b.addEventListener('click', () => {
       tab = b.dataset['tab'] ?? 'czech';
       render();
+      document.querySelector('main')?.scrollTo(0, 0);
     });
   }
   byId<HTMLSelectElement>('langSelect').addEventListener('change', (e) => {
