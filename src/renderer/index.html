@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'" />
+  <title>VIce-CZ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><div class="sun"></div><div class="grid"></div></div>
+  <header class="top">
+    <div class="brand">
+      <span class="logo"><span class="logo-vi">VI</span></span>
+      <span class="brand-text"><span class="brand-name">VIce-CZ</span><span class="brand-sub">Grand Theft Auto VI · čeština</span></span>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="czech" id="tabCzech"></button>
+      <button class="tab" data-tab="saves" id="tabSaves"></button>
+      <button class="tab" data-tab="settings" id="tabSettings"></button>
+    </nav>
+    <div class="top-right">
+      <select id="langSelect" title="SK / CZ">
+        <option value="sk">SK</option>
+        <option value="cs">CZ</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <main>
+    <section id="view-czech" class="view"></section>
+    <section id="view-saves" class="view hidden"></section>
+    <section id="view-settings" class="view hidden"></section>
+  </main>
+
+  <div id="modal" class="modal hidden"><div class="modal-panel" id="modalPanel"></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <footer id="footer" class="footer"></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
